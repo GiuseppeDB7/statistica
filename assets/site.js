@@ -61,6 +61,14 @@ const HOMEWORK = [
     tags: ["chi-quadro", "indipendenza", "contingenza"],
     status: "pubblicato",
   },
+  {
+    id: "hw8",
+    title: "Homework 8 · Convergenza, √n e Bayes",
+    summary: "I quattro modi di convergenza con controesempi, il ruolo di √n e dell'indipendenza, e l'aggiornamento bayesiano da prior a posterior.",
+    date: "2026-11-26",
+    tags: ["convergenza", "√n", "Bayes"],
+    status: "pubblicato",
+  },
 ];
 
 /* ---------- Helpers ---------- */

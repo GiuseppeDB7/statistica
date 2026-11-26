@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050805">
+  <title>Homework 8 · Statistica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../hw1/hw1.css">
+  <link rel="stylesheet" href="../hw2/hw2.css">
+  <link rel="stylesheet" href="../hw3/hw3.css">
+  <link rel="stylesheet" href="../hw4/hw4.css">
+  <script src="../../assets/site.js"></script>
+</head>
+<body class="hw-wide">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../">statistica<span class="cursor">_</span></a>
+      <nav class="nav"><a class="active" href="../../#homework">homework</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="hw-header">
+      <div class="breadcrumb"><a href="../../#homework">cd ../ — tutti gli homework</a></div>
+      <p class="eyebrow">Homework 08 · 26 novembre 2026</p>
+      <p class="student-line">Giuseppe Di Biase · Matricola <strong>2334106</strong> · LM-66 Cybersecurity</p>
+      <h1>Modi di convergenza, √n e inferenza bayesiana</h1>
+      <p class="lead">Quattro modi in cui una successione di variabili casuali può convergere, perché √n compare ovunque, e come il teorema di Bayes aggiorna le probabilità con i dati.</p>
+      <div class="hw-meta"><a href="hw8.js">hw8.js · simulazioni e interfaccia</a></div>
+    </header>
+
+    <article class="prose wide">
+      <h2 id="conv">Parte 1 · Modi di convergenza</h2>
+      <p>Sia $X_1,X_2,\dots$ una successione di variabili casuali e $X$ un limite. «$X_n\to X$» può voler dire cose diverse:</p>
+      <div style="overflow-x:auto"><table class="res-table">
+        <thead><tr><th class="l">modo</th><th class="l">definizione</th><th class="l">in parole</th><th class="l">dove serve</th></tr></thead>
+        <tbody>
+          <tr><td class="l">quasi certa (a.s.)</td><td class="l">$P(\lim_n X_n=X)=1$</td><td class="l">ogni singola traiettoria, salvo un insieme di probabilità 0, converge</td><td class="l">legge <b>forte</b> dei grandi numeri</td></tr>
+          <tr><td class="l">in media quadratica ($L^2$)</td><td class="l">$E[(X_n-X)^2]\to0$</td><td class="l">l'errore quadratico medio va a 0</td><td class="l">consistenza degli stimatori (MSE $=$ varianza $+$ bias²); prova della LLN debole</td></tr>
+          <tr><td class="l">in probabilità</td><td class="l">$P(|X_n-X|>\varepsilon)\to0\ \forall\varepsilon$</td><td class="l">per $n$ grande è improbabile essere lontani, ma può ancora capitare</td><td class="l">legge <b>debole</b> dei grandi numeri; stimatori consistenti</td></tr>
+          <tr><td class="l">in distribuzione</td><td class="l">$F_{X_n}(x)\to F_X(x)$ dove $F_X$ è continua</td><td class="l">converge solo la forma della distribuzione, non i valori</td><td class="l"><b>teorema del limite centrale</b>; distribuzioni asintotiche dei test</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Implicazioni</b>: quasi certa $\Rightarrow$ in probabilità $\Rightarrow$ in distribuzione; anche $L^2\Rightarrow$ in probabilità (per Chebyshev: $P(|X_n-X|>\varepsilon)\le E[(X_n-X)^2]/\varepsilon^2$). Le implicazioni inverse sono false in generale (l'unica eccezione: in distribuzione verso una <i>costante</i> implica in probabilità).</p>
+      <ul>
+        <li><b>In probabilità ma non quasi certa</b>: la «macchina da scrivere». $U$ uniforme su $[0,1]$; $X_n$ è l'indicatore di un intervallo di ampiezza $1/k$ che scorre su $[0,1]$, poi ricomincia con ampiezza $1/(k+1)$. $P(X_n=1)=1/k\to0$, ma ogni $u$ viene colpito una volta per giro: $X_n(u)=1$ infinite volte e la traiettoria non converge.</li>
+        <li><b>Quasi certa ma non in $L^2$</b>: $X_n=n\cdot\mathbf 1\{U<1/n^2\}$. Per ogni $u>0$ prima o poi $X_n(u)=0$ per sempre, ma $E[X_n^2]=n^2\cdot1/n^2=1$ non va a 0.</li>
+        <li><b>In distribuzione ma non in probabilità</b>: $X\sim N(0,1)$ e $X_n=-X$. Hanno tutte la stessa distribuzione di $X$, ma $|X_n-X|=2|X|$ non diventa piccolo.</li>
+      </ul>
+      <div class="panel">
+        <label class="field">u fissato: <b id="tw-u-v"></b><input type="range" id="tw-u" min="0.01" max="0.99" step="0.01" value="0.3"></label>
+        <canvas id="c-tw" class="chart-wide"></canvas>
+        <p class="legend-note">Punti verdi: la traiettoria per un u fissato, che torna a 1 a ogni giro. Tratteggio: P(X_n = 1), che va a 0.</p>
+      </div>
+
+      <h3>Ruolo nella LLN e nel CLT</h3>
+      <ul>
+        <li><b>LLN debole</b>: $\bar X_n\to\mu$ in probabilità. Si dimostra passando per $L^2$: $E[(\bar X_n-\mu)^2]=\sigma^2/n\to0$.</li>
+        <li><b>LLN forte</b>: $\bar X_n\to\mu$ quasi certamente (basta $E|X|<\infty$). È la garanzia che <i>la singola</i> sequenza osservata si stabilizza: giustifica il Monte Carlo e l'interpretazione frequentista della probabilità.</li>
+        <li><b>CLT</b>: $\sqrt n(\bar X_n-\mu)/\sigma\to N(0,1)$ in distribuzione. Non dice che i valori si avvicinano a qualcosa: dice che la forma delle fluttuazioni è normale. Su questo si costruiscono intervalli di confidenza e test (con Slutsky, sostituendo $\sigma$ con $s$).</li>
+      </ul>
+
+      <h3>Perché √n</h3>
+      <p>Se le $X_i$ sono indipendenti (basta non correlate) le varianze si sommano:
+      $$\mathrm{Var}(S_n)=\sum_i\mathrm{Var}(X_i)=n\sigma^2\ \Rightarrow\ \mathrm{sd}(S_n)=\sigma\sqrt n,\qquad \mathrm{sd}(\bar X_n)=\frac{\sigma}{\sqrt n}.$$
+      Le deviazioni standard <i>non</i> si sommano: si sommano i loro quadrati. Per questo la scala naturale delle fluttuazioni di una somma è $\sqrt n$, l'errore standard della media è $\sigma/\sqrt n$, e moltiplicare per $\sqrt n$ è ciò che serve perché $\bar X_n-\mu$ non vada a 0 né esploda (CLT). In inferenza: un intervallo di confidenza ha ampiezza $\propto1/\sqrt n$, quindi per dimezzarlo servono <b>quattro volte</b> i dati.</p>
+      <p>Senza indipendenza compaiono le covarianze: $\mathrm{Var}(S_n)=\sum_i\mathrm{Var}(X_i)+2\sum_{i<j}\mathrm{Cov}(X_i,X_j)$. Con correlazione solo tra vicini (AR(1)) resta la scala $1/\sqrt n$ con una costante più grande; con una componente comune a tutte (stesso shock su tutti i sistemi) la varianza della media <b>non va a 0</b>.</p>
+      <div class="panel">
+        <label class="field">correlazione ρ: <b id="rho-v"></b><input type="range" id="rho" min="0.05" max="0.9" step="0.05" value="0.5"></label>
+        <canvas id="c-sq" class="chart-wide"></canvas>
+        <p class="legend-note" id="sq-note"></p>
+      </div>
+
+      <h2 id="bayes">Parte 2 · Probabilità condizionata e Bayes</h2>
+      <p><b>Probabilità condizionata</b>: $P(A\mid B)=P(A\cap B)/P(B)$, la probabilità di $A$ ristretta ai casi in cui $B$ è avvenuto. Invertendo il condizionamento si ottiene il <b>teorema di Bayes</b>:
+      $$P(H\mid D)=\frac{P(D\mid H)\,P(H)}{P(D)},\qquad P(D)=\sum_k P(D\mid H_k)P(H_k).$$
+      Nell'inferenza bayesiana $H$ è un'ipotesi o un parametro $\theta$, $D$ i dati:</p>
+      <ul>
+        <li><b>prior</b> $\pi(\theta)$: ciò che si crede di $\theta$ prima dei dati;</li>
+        <li><b>verosimiglianza</b> $L(\theta)=p(D\mid\theta)$: quanto ogni valore di $\theta$ rende probabili i dati osservati (è una funzione di $\theta$, non una densità in $\theta$);</li>
+        <li><b>posterior</b> $\pi(\theta\mid D)\propto L(\theta)\,\pi(\theta)$: la credenza aggiornata.</li>
+      </ul>
+      <p>Il posterior di oggi è il prior di domani: con dati che arrivano a blocchi si aggiorna in sequenza, e il risultato è lo stesso che con tutti i dati insieme. È il meccanismo di apprendimento dai dati, e dà risposte dirette («probabilità che $\theta$ stia in un intervallo») che l'approccio frequentista non dà.</p>
+
+      <h3>Esempio 1 · Allarme di un IDS e frequenza di base</h3>
+      <p>Un sistema di rilevamento segnala l'attacco con sensibilità $P(\text{allarme}\mid\text{attacco})$ e falsi positivi $P(\text{allarme}\mid\text{normale})$. Quanto è probabile un attacco dato un allarme?</p>
+      <div class="panel">
+        <div class="ctl-grid">
+          <label class="field">prior: frequenza degli attacchi <b id="prev-v"></b><input type="range" id="prev" min="-4" max="-0.5" step="0.1" value="-3"></label>
+          <label class="field">sensibilità <b id="sens-v"></b><input type="range" id="sens" min="0.5" max="1" step="0.01" value="0.99"></label>
+          <label class="field">falsi positivi <b id="fpr-v"></b><input type="range" id="fpr" min="0.001" max="0.1" step="0.001" value="0.01"></label>
+        </div>
+        <p id="al-out"></p>
+      </div>
+      <p>Con attacchi rari (0,1%) anche un rilevatore al 99% dà circa il 9% di allarmi veri: è la <b>fallacia della frequenza di base</b>. Il prior qui non è un'opinione ma un dato (la frequenza di base), e ignorarlo porta a conclusioni sbagliate.</p>
+
+      <h3>Esempio 2 · Stimare la probabilità di compromissione (Beta-binomiale)</h3>
+      <p>$\theta$ è la probabilità che un sistema sia compromesso; si osservano $k$ compromessi su $n$. Verosimiglianza binomiale $L(\theta)\propto\theta^k(1-\theta)^{n-k}$; con prior $\mathrm{Beta}(a,b)$ il posterior è $\mathrm{Beta}(a+k,\,b+n-k)$ (prior <i>coniugato</i>), con media $\frac{a+k}{a+b+n}$: una media pesata tra prior e dati, dove il prior vale come $a+b$ osservazioni.</p>
+      <div class="panel">
+        <div class="ctl-grid">
+          <label class="field">prior <select id="prior" class="ctl"><option value="unif">uniforme Beta(1,1)</option><option value="info" selected>informativo Beta(2,18): media 10%</option><option value="wrong">sbagliato e sicuro Beta(30,10)</option></select></label>
+          <label class="field">sistemi osservati n: <b id="bn-v"></b><input type="range" id="bn" min="0" max="500" step="5" value="30"></label>
+          <label class="field">frazione compromessa: <b id="bk-v"></b><input type="range" id="bk" min="0" max="1" step="0.01" value="0.3"></label>
+        </div>
+        <canvas id="c-bb" class="chart-wide"></canvas>
+        <p id="bb-out"></p>
+      </div>
+
+      <h3>Vantaggi, limiti e influenza sulle conclusioni</h3>
+      <ul>
+        <li><b>Vantaggi</b>: usa conoscenza pregressa (dati storici, esperti); funziona con pochi dati; dà distribuzioni e intervalli di credibilità interpretabili direttamente; l'aggiornamento è naturale e sequenziale.</li>
+        <li><b>Limiti</b>: la scelta del prior è soggettiva e va dichiarata; un prior sbagliato e molto concentrato (Beta(30,10) sopra) distorce il risultato finché i dati non sono molti; il calcolo, fuori dai casi coniugati, richiede metodi numerici (MCMC).</li>
+        <li><b>Influenza</b>: con $n$ piccolo il prior pesa molto; al crescere di $n$ la verosimiglianza domina e prior diversi portano allo stesso posterior (lo si vede alzando $n$). Prior piatti danno risultati vicini alla stima frequentista $k/n$.</li>
+      </ul>
+    </article>
+
+    <nav class="pager" id="pager" data-id="hw8"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© <span id="year"></span> Giuseppe Di Biase · Matricola 2334106</span>
+      <a href="../../">cd ~</a>
+    </div>
+  </footer>
+
+  <script src="../hw4/plots.js"></script>
+  <script src="hw8.js"></script>
+</body>
+</html>
