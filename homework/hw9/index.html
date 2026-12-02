@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050805">
+  <title>Homework 9 · Statistica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../hw1/hw1.css">
+  <link rel="stylesheet" href="../hw2/hw2.css">
+  <link rel="stylesheet" href="../hw3/hw3.css">
+  <link rel="stylesheet" href="../hw4/hw4.css">
+  <script src="../../assets/site.js"></script>
+</head>
+<body class="hw-wide">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../">statistica<span class="cursor">_</span></a>
+      <nav class="nav"><a class="active" href="../../#homework">homework</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="hw-header">
+      <div class="breadcrumb"><a href="../../#homework">cd ../ — tutti gli homework</a></div>
+      <p class="eyebrow">Homework 09 · 2 dicembre 2026</p>
+      <p class="student-line">Giuseppe Di Biase · Matricola <strong>2334106</strong> · LM-66 Cybersecurity</p>
+      <h1>Correlazione e rette di regressione</h1>
+      <p class="lead">Le due rette dei minimi quadrati, il coefficiente di correlazione come loro media geometrica, e perché l'indipendenza implica l'incorrelazione ma non viceversa.</p>
+      <div class="hw-meta"><a href="hw9.js">hw9.js · motore e interfaccia</a></div>
+    </header>
+
+    <article class="prose wide">
+      <h2 id="corr">Correlazione</h2>
+      <p>La <b>covarianza</b> $\mathrm{Cov}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)]$ misura quanto $X$ e $Y$ variano insieme (positiva se tendono a stare dallo stesso lato delle rispettive medie). Dipende dalle unità di misura; normalizzandola si ottiene il <b>coefficiente di correlazione di Pearson</b>
+      $$r=\rho_{XY}=\frac{\mathrm{Cov}(X,Y)}{\sigma_X\sigma_Y}=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}},\quad S_{xy}=\sum_i(x_i-\bar x)(y_i-\bar y),$$
+      con $-1\le r\le1$ (disuguaglianza di Cauchy–Schwarz). $r=\pm1$ solo se i punti stanno esattamente su una retta; $r=0$ significa <i>incorrelate</i>. Misura solo la <b>dipendenza lineare</b>.</p>
+
+      <h2 id="reg">Regressione: trovare $a$ e $b$</h2>
+      <p>Si cerca la retta $\hat y=a+bx$ che minimizza la somma dei quadrati dei residui $Q(a,b)=\sum_i(y_i-a-bx_i)^2$. Si annullano le derivate:
+      $$\frac{\partial Q}{\partial a}=-2\sum(y_i-a-bx_i)=0,\qquad \frac{\partial Q}{\partial b}=-2\sum x_i(y_i-a-bx_i)=0.$$
+      La prima dà $a=\bar y-b\bar x$ (la retta passa per il baricentro). Sostituendo nella seconda e raccogliendo:
+      $$\boxed{b=\frac{S_{xy}}{S_{xx}}=r\,\frac{s_y}{s_x},\qquad a=\bar y-b\,\bar x}.$$
+      $Q$ è una forma quadratica convessa ($S_{xx}>0$), quindi il punto stazionario è il minimo. La <b>seconda retta</b> scambia i ruoli: minimizzando $\sum(x_i-a'-b'y_i)^2$ si ottiene $b'=S_{xy}/S_{yy}$, $a'=\bar x-b'\bar y$. Sono due rette diverse (si minimizzano scarti verticali in un caso, orizzontali nell'altro) e si incrociano nel baricentro.</p>
+
+      <h3>$r$ come media geometrica dei coefficienti</h3>
+      $$b\cdot b'=\frac{S_{xy}}{S_{xx}}\cdot\frac{S_{xy}}{S_{yy}}=\frac{S_{xy}^2}{S_{xx}S_{yy}}=r^2\quad\Longrightarrow\quad r=\operatorname{sgn}(b)\sqrt{b\,b'}.$$
+      <p>$b$ e $b'$ hanno sempre lo stesso segno (quello di $S_{xy}$), quindi $r$ è la media geometrica di $b$ e $b'$ con quel segno. Conseguenze: $r^2\le1$ (il prodotto delle pendenze è al più 1); se $|r|=1$ le due rette coincidono; se $r=0$ sono una orizzontale e una verticale. Inoltre $r^2$ è la quota di varianza di $y$ spiegata dalla retta.</p>
+
+      <h2 id="strumento">Strumento</h2>
+      <div class="panel">
+        <label class="field">Dataset <select id="ds" class="ctl">
+          <option value="an1">Anscombe I (lineare)</option><option value="an2">Anscombe II (curva)</option><option value="an3">Anscombe III (valore anomalo)</option><option value="an4">Anscombe IV (un punto decide)</option>
+          <option value="sec">Sintetico: vulnerabilità e tempo di patch</option><option value="ind">Sintetico: indipendenti</option><option value="sq">Sintetico: y = x² (incorrelate ma dipendenti)</option></select></label>
+        <canvas id="cv" style="width:100%;height:340px;display:block"></canvas>
+        <div id="out"></div>
+        <details><summary>Usa i tuoi dati (una coppia «x,y» per riga)</summary>
+          <textarea id="raw" rows="8" style="width:100%;font-family:var(--font-mono)"></textarea>
+          <button class="ctl" id="use-raw">calcola su questi dati</button>
+        </details>
+      </div>
+      <p>I quattro dataset di Anscombe hanno <b>le stesse statistiche</b> ($r=0{,}816$, retta $\hat y=3+0{,}5x$, $\bar x=9$, $\bar y\approx7{,}5$) ma grafici completamente diversi: $r$ da solo non basta, bisogna guardare i dati. Il caso II è curvo, nel III un punto anomalo trascina la retta, nel IV un singolo punto con $x=19$ crea tutta la correlazione.</p>
+
+      <h2 id="indip">Indipendenza ⇒ incorrelazione</h2>
+      <p><b>Teorema.</b> Se $X,Y$ sono indipendenti (con media finita) allora $\mathrm{Cov}(X,Y)=0$, cioè $r=0$.</p>
+      <p><b>Dimostrazione.</b> $\mathrm{Cov}(X,Y)=E[XY]-E[X]E[Y]$. Per l'indipendenza la densità (o la massa) congiunta si fattorizza, $f(x,y)=f_X(x)f_Y(y)$, quindi
+      $$E[XY]=\iint xy\,f_X(x)f_Y(y)\,dx\,dy=\int xf_X(x)\,dx\int yf_Y(y)\,dy=E[X]\,E[Y]$$
+      (per variabili discrete le somme al posto degli integrali). Dunque $\mathrm{Cov}(X,Y)=0$ e $r=0$. ∎</p>
+      <p><b>Il viceversa è falso.</b> Sia $X$ simmetrica attorno a 0 (es. uniforme su $[-1,1]$) e $Y=X^2$. $Y$ è funzione di $X$, quindi dipendente. Ma $E[X]=0$ e $E[XY]=E[X^3]=0$ per simmetria, quindi $\mathrm{Cov}(X,Y)=0$. Il dataset «y = x²» sopra lo mostra: $r=0$, retta orizzontale, eppure la relazione è perfetta. Il coefficiente misura solo la parte lineare. L'equivalenza vale per la normale bivariata: lì incorrelate $\Leftrightarrow$ indipendenti.</p>
+
+      <h2 id="note">Attenzione</h2>
+      <ul>
+        <li><b>Correlazione non è causalità</b>: $r$ alto non dice che $X$ causi $Y$ (vedi homework 7).</li>
+        <li><b>Regressione verso la media</b>: se $|r|<1$ la retta di $y$ su $x$ ha pendenza $r\,s_y/s_x$, minore di $s_y/s_x$: a un $x$ eccezionale corrisponde in media un $y$ meno eccezionale.</li>
+        <li><b>Valori anomali e leva</b>: pochi punti possono cambiare tutto (Anscombe III e IV).</li>
+      </ul>
+    </article>
+
+    <nav class="pager" id="pager" data-id="hw9"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© <span id="year"></span> Giuseppe Di Biase · Matricola 2334106</span>
+      <a href="../../">cd ~</a>
+    </div>
+  </footer>
+
+  <script src="hw9.js"></script>
+</body>
+</html>

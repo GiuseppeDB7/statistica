@@ -69,6 +69,14 @@ const HOMEWORK = [
     tags: ["convergenza", "√n", "Bayes"],
     status: "pubblicato",
   },
+  {
+    id: "hw9",
+    title: "Homework 9 · Correlazione e regressione",
+    summary: "Le due rette di regressione, r come media geometrica dei coefficienti, il quartetto di Anscombe e la dimostrazione che indipendenza implica incorrelazione.",
+    date: "2026-12-02",
+    tags: ["correlazione", "regressione", "Anscombe"],
+    status: "pubblicato",
+  },
 ];
 
 /* ---------- Helpers ---------- */
