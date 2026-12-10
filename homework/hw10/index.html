@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050805">
+  <title>Homework 10 · Statistica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../hw1/hw1.css">
+  <link rel="stylesheet" href="../hw2/hw2.css">
+  <link rel="stylesheet" href="../hw3/hw3.css">
+  <link rel="stylesheet" href="../hw4/hw4.css">
+  <script src="../../assets/site.js"></script>
+</head>
+<body class="hw-wide">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../">statistica<span class="cursor">_</span></a>
+      <nav class="nav"><a class="active" href="../../#homework">homework</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="hw-header">
+      <div class="breadcrumb"><a href="../../#homework">cd ../ — tutti gli homework</a></div>
+      <p class="eyebrow">Homework 10 · 10 dicembre 2026</p>
+      <p class="student-line">Giuseppe Di Biase · Matricola <strong>2334106</strong> · LM-66 Cybersecurity</p>
+      <h1>Processo di Poisson e regressione parabolica</h1>
+      <p class="lead">Tempi di arrivo e interarrivo di un processo di Poisson, simulati e confrontati con le leggi teoriche (con dimostrazione); poi la parabola dei minimi quadrati e il coefficiente di determinazione R².</p>
+      <div class="hw-meta"><a href="hw10.js">hw10.js · motore e interfaccia</a></div>
+    </header>
+
+    <article class="prose wide">
+      <h2 id="es1">Esercizio 1 · Processo di Poisson</h2>
+      <p>Un <b>processo di Poisson di intensità $\lambda$</b> conta eventi (attacchi, richieste, pacchetti) nel tempo: $N(t)$ = numero di eventi in $[0,t]$, con $N(0)=0$, incrementi su intervalli disgiunti <b>indipendenti</b> e stazionari, e $N(t)\sim\mathrm{Poisson}(\lambda t)$. Siano $S_k$ l'istante del $k$-esimo arrivo e $T_k=S_k-S_{k-1}$ l'$k$-esimo tempo di interarrivo.</p>
+      <h3>Risultati teorici</h3>
+      <ul>
+        <li><b>Interarrivi:</b> $T_1,T_2,\dots$ sono indipendenti e <b>esponenziali</b> di parametro $\lambda$, densità $\lambda e^{-\lambda t}$, media $1/\lambda$, varianza $1/\lambda^2$.</li>
+        <li><b>Arrivi:</b> $S_k=T_1+\dots+T_k$ ha legge <b>Gamma (Erlang)</b>$(k,\lambda)$, densità $\dfrac{\lambda^kt^{k-1}e^{-\lambda t}}{(k-1)!}$, media $k/\lambda$, varianza $k/\lambda^2$.</li>
+      </ul>
+      <h3>Dimostrazioni</h3>
+      <p><b>(a) $T_1\sim\mathrm{Exp}(\lambda)$.</b> Il primo arrivo avviene dopo $t$ se e solo se nessun evento cade in $[0,t]$: $P(T_1>t)=P(N(t)=0)=e^{-\lambda t}(\lambda t)^0/0!=e^{-\lambda t}$. È la coda di una esponenziale.</p>
+      <p><b>(b) Indipendenza e stessa legge degli interarrivi.</b> Condizionando a $S_1=s$, il tempo al secondo evento dipende solo dagli incrementi dopo $s$, indipendenti da quelli prima e con la stessa legge (stazionarietà): $P(T_2>t\mid T_1=s)=P(N(s+t)-N(s)=0)=e^{-\lambda t}$, che non dipende da $s$. Quindi $T_2$ è $\mathrm{Exp}(\lambda)$ e indipendente da $T_1$; per induzione vale per tutti. (È l'<i>assenza di memoria</i> dell'esponenziale: $P(T>s+t\mid T>s)=e^{-\lambda t}=P(T>t)$.)</p>
+      <p><b>(c) $S_k\sim\mathrm{Gamma}(k,\lambda)$.</b> $S_k\le t$ equivale a «almeno $k$ eventi in $[0,t]$»: $F_{S_k}(t)=P(N(t)\ge k)=1-\sum_{j=0}^{k-1}e^{-\lambda t}\frac{(\lambda t)^j}{j!}$. Derivando, la somma si semplifica a telescopio:
+      $$f_{S_k}(t)=\lambda e^{-\lambda t}\sum_{j=0}^{k-1}\frac{(\lambda t)^j}{j!}-\lambda e^{-\lambda t}\sum_{j=1}^{k-1}\frac{(\lambda t)^{j-1}}{(j-1)!}=\lambda e^{-\lambda t}\frac{(\lambda t)^{k-1}}{(k-1)!}.$$
+      Verifica alternativa con le funzioni generatrici dei momenti: $E[e^{sT}]=\frac{\lambda}{\lambda-s}$, quindi $E[e^{sS_k}]=\big(\frac{\lambda}{\lambda-s}\big)^k$, che è quella della Gamma$(k,\lambda)$. ∎</p>
+      <h3>Simulazione</h3>
+      <p>Si genera ogni interarrivo come $T=-\ln(1-U)/\lambda$ con $U$ uniforme (metodo dell'inversione, perché $F^{-1}(u)=-\ln(1-u)/\lambda$) e si sommano per avere gli istanti di arrivo. Si ripete per $m$ realizzazioni indipendenti.</p>
+      <div class="panel">
+        <div class="ctl-grid">
+          <label class="field">intensità λ: <b id="lam-v"></b><input type="range" id="lam" min="0.5" max="5" step="0.5" value="2"></label>
+          <label class="field">realizzazioni m: <b id="m-v"></b><input type="range" id="m" min="200" max="5000" step="100" value="2000"></label>
+          <label class="field">arrivo k: <b id="k-v"></b><input type="range" id="k" min="1" max="20" step="1" value="5"></label>
+          <label class="field">seme<input type="number" id="seed" class="ctl" value="1"></label>
+        </div>
+        <div class="hist-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="hist-cell"><h5>tempi di interarrivo</h5><canvas id="h-ia"></canvas></div>
+          <div class="hist-cell"><h5>tempo del k-esimo arrivo</h5><canvas id="h-ar"></canvas></div>
+          <div class="hist-cell"><h5>conteggi N(5)</h5><canvas id="h-n"></canvas></div>
+        </div>
+        <canvas id="c-path" class="chart-wide"></canvas>
+        <div id="ia-out" style="overflow-x:auto"></div>
+      </div>
+
+      <h2 id="es2">Esercizio 2 · Regressione parabolica e R²</h2>
+      <p>Si cerca $\hat y=a+bx+cx^2$ che minimizza $Q=\sum(y_i-a-bx_i-cx_i^2)^2$. Annullando le tre derivate si ottengono le <b>equazioni normali</b>, un sistema lineare $3\times3$ nelle incognite $a,b,c$:
+      $$\begin{pmatrix}n&\sum x&\sum x^2\\\sum x&\sum x^2&\sum x^3\\\sum x^2&\sum x^3&\sum x^4\end{pmatrix}\begin{pmatrix}a\\b\\c\end{pmatrix}=\begin{pmatrix}\sum y\\\sum xy\\\sum x^2y\end{pmatrix}.$$
+      Il programma lo risolve con eliminazione di Gauss (con $x$ centrata per stabilità) e coincide con <code>numpy.polyfit</code> (per Anscombe II: $a=-5{,}996$, $b=2{,}781$, $c=-0{,}1267$).</p>
+      <h3>Coefficiente di determinazione</h3>
+      <p>$$R^2=1-\frac{SS_{res}}{SS_{tot}}=\frac{SS_{reg}}{SS_{tot}},\quad SS_{tot}=\sum(y_i-\bar y)^2,\ SS_{res}=\sum(y_i-\hat y_i)^2.$$ È la quota di varianza di $y$ spiegata dal modello. Differenze rispetto al caso lineare:</p>
+      <ul>
+        <li><b>$R^2$ della parabola è sempre ≥ $R^2$ della retta</b>: la retta è il caso $c=0$ della parabola, e minimizzando su un insieme più grande l'errore non può aumentare. Anche aggiungendo un termine inutile $R^2$ non scende: per confrontare modelli con numero diverso di parametri si usa l'$R^2$ <b>corretto</b> $1-(1-R^2)\frac{n-1}{n-p-1}$ ($p=1$ o $2$ regressori).</li>
+        <li>Nel caso lineare $R^2$ ha anche il segno e la direzione di $r$; con la parabola non esiste un «$r$ della parabola» con segno: la relazione non è monotona, e $R^2$ è l'unica misura.</li>
+      </ul>
+      <h3>Coincide con $r^2$?</h3>
+      <p><b>Retta: sempre.</b> Con $\hat y=\bar y+b(x-\bar x)$, $SS_{reg}=b^2S_{xx}=S_{xy}^2/S_{xx}$, quindi $R^2=\frac{S_{xy}^2}{S_{xx}S_{yy}}=r^2$.</p>
+      <p><b>Parabola: in generale no.</b> Vale sempre (con intercetta) $R^2=\mathrm{corr}(y,\hat y)^2$: i residui hanno media 0 e sono ortogonali a $\hat y$, quindi $\mathrm{Cov}(y,\hat y)=\mathrm{Var}(\hat y)$ e $\mathrm{corr}^2=\mathrm{Var}(\hat y)/\mathrm{Var}(y)=R^2$. Ma $r^2$ è la correlazione tra $y$ e <i>$x$</i>, non tra $y$ e $\hat y$. Per il teorema di Frisch–Waugh, detto $\tilde z$ il residuo della regressione di $x^2$ su $(1,x)$,
+      $$R^2_{parab}=r^2+\frac{\hat c^{\,2}\sum\tilde z_i^2}{S_{yy}}.$$
+      Quindi $R^2_{parab}=r^2$ <b>se e solo se $\hat c=0$</b>: il termine quadratico non aggiunge nulla (accade, per esempio, quando $y$ è davvero lineare e il rumore è ortogonale a $\tilde z$). In tutti gli altri casi $R^2_{parab}>r^2$. Caso estremo: $y=x^2$ con $x$ simmetrica, $r=0$ ma $R^2=1$.</p>
+      <div class="panel">
+        <label class="field">Dataset <select id="ds" class="ctl">
+          <option value="an2">Anscombe II (parabola)</option><option value="an1">Anscombe I (lineare)</option><option value="load">Sintetico: carico e tempo di risposta</option>
+          <option value="conc">Sintetico: concava</option><option value="sq">Sintetico: y = x² (r = 0)</option></select></label>
+        <canvas id="cv" style="width:100%;height:340px;display:block"></canvas>
+        <div id="out"></div>
+        <details><summary>Usa i tuoi dati (una coppia «x,y» per riga)</summary>
+          <textarea id="raw" rows="8" style="width:100%;font-family:var(--font-mono)"></textarea>
+          <button class="ctl" id="use-raw">calcola su questi dati</button>
+        </details>
+      </div>
+      <p>Attenzione: un $R^2$ alto non prova che il modello sia giusto, e con più parametri si può «spiegare» anche rumore (<i>overfitting</i>): per $n$ punti un polinomio di grado $n-1$ dà $R^2=1$.</p>
+    </article>
+
+    <nav class="pager" id="pager" data-id="hw10"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© <span id="year"></span> Giuseppe Di Biase · Matricola 2334106</span>
+      <a href="../../">cd ~</a>
+    </div>
+  </footer>
+
+  <script src="../hw4/plots.js"></script>
+  <script src="hw10.js"></script>
+</body>
+</html>

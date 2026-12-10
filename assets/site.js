@@ -77,6 +77,14 @@ const HOMEWORK = [
     tags: ["correlazione", "regressione", "Anscombe"],
     status: "pubblicato",
   },
+  {
+    id: "hw10",
+    title: "Homework 10 · Processo di Poisson e parabola",
+    summary: "Arrivi e interarrivi di un processo di Poisson simulati e confrontati con Exp e Gamma (con dimostrazione); regressione parabolica e coefficiente R².",
+    date: "2026-12-10",
+    tags: ["Poisson", "esponenziale", "R²"],
+    status: "pubblicato",
+  },
 ];
 
 /* ---------- Helpers ---------- */
