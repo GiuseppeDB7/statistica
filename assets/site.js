@@ -85,6 +85,14 @@ const HOMEWORK = [
     tags: ["Poisson", "esponenziale", "R²"],
     status: "pubblicato",
   },
+  {
+    id: "hw11",
+    title: "Homework 11 · GBM, OU, Poisson, Markov e Chebyshev",
+    summary: "Moto browniano geometrico e Ornstein–Uhlenbeck a confronto, Poisson come limite della multinomiale e dimostrazione delle disuguaglianze di Markov e Chebyshev.",
+    date: "2026-12-17",
+    tags: ["GBM", "Ornstein–Uhlenbeck", "Chebyshev"],
+    status: "pubblicato",
+  },
 ];
 
 /* ---------- Helpers ---------- */

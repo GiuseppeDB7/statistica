@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050805">
+  <title>Homework 11 · Statistica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../hw1/hw1.css">
+  <link rel="stylesheet" href="../hw2/hw2.css">
+  <link rel="stylesheet" href="../hw3/hw3.css">
+  <link rel="stylesheet" href="../hw4/hw4.css">
+  <script src="../../assets/site.js"></script>
+</head>
+<body class="hw-wide">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../">statistica<span class="cursor">_</span></a>
+      <nav class="nav"><a class="active" href="../../#homework">homework</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="hw-header">
+      <div class="breadcrumb"><a href="../../#homework">cd ../ — tutti gli homework</a></div>
+      <p class="eyebrow">Homework 11 · 17 dicembre 2026</p>
+      <p class="student-line">Giuseppe Di Biase · Matricola <strong>2334106</strong> · LM-66 Cybersecurity</p>
+      <h1>GBM e Ornstein–Uhlenbeck, limite di Poisson, Markov e Chebyshev</h1>
+      <p class="lead">Due processi stocastici a confronto, la legge di Poisson come limite della multinomiale, e le due disuguaglianze di probabilità fondamentali con dimostrazione.</p>
+      <div class="hw-meta"><a href="hw11.js">hw11.js · simulazioni e interfaccia</a></div>
+    </header>
+
+    <article class="prose wide">
+      <h2 id="es1">Esercizio 1 · Moto browniano geometrico e Ornstein–Uhlenbeck</h2>
+      <p>Come nell'homework 10 (e nell'homework 4) si simulano molte traiettorie, ora di due processi a tempo continuo guidati dallo stesso moto browniano $W_t$ (incrementi gaussiani indipendenti $W_{t+dt}-W_t=\sqrt{dt}\,Z$, $Z\sim N(0,1)$):</p>
+      <ul>
+        <li><b>GBM</b> (prezzi, crescita proporzionale): $dS=\mu S\,dt+\sigma S\,dW$. Soluzione $S_t=S_0\exp\!\big((\mu-\tfrac{\sigma^2}{2})t+\sigma W_t\big)$; $E[S_t]=S_0e^{\mu t}$, $\mathrm{Var}(S_t)=S_0^2e^{2\mu t}(e^{\sigma^2t}-1)$. $S_t>0$, log-normale, la varianza cresce senza limite.</li>
+        <li><b>OU</b> (a ritorno verso la media): $dX=\theta(m-X)\,dt+\sigma\,dW$. Soluzione $X_t=m+(X_0-m)e^{-\theta t}+\sigma\!\int_0^te^{-\theta(t-s)}dW_s$; $E[X_t]=m+(X_0-m)e^{-\theta t}$, $\mathrm{Var}(X_t)=\frac{\sigma^2}{2\theta}(1-e^{-2\theta t})\to\frac{\sigma^2}{2\theta}$. Può essere negativo, è stazionario a lungo termine, normale.</li>
+      </ul>
+      <p>Si usano le <b>discretizzazioni esatte</b> (non Eulero): $S_{t+dt}=S_t\exp((\mu-\sigma^2/2)dt+\sigma\sqrt{dt}Z)$ e $X_{t+dt}=m+(X_t-m)e^{-\theta dt}+\sigma\sqrt{\tfrac{1-e^{-2\theta dt}}{2\theta}}\,Z$, con lo <b>stesso $Z$</b> per i due processi, così le differenze dipendono solo dal modello.</p>
+      <div class="panel">
+        <div class="ctl-grid">
+          <label class="field">GBM deriva μ: <b id="mu-v"></b><input type="range" id="mu" min="-0.3" max="0.5" step="0.05" value="0.1"></label>
+          <label class="field">GBM volatilità σ: <b id="sg-v"></b><input type="range" id="sg" min="0.05" max="0.8" step="0.05" value="0.3"></label>
+          <label class="field">OU velocità θ: <b id="th-v"></b><input type="range" id="th" min="0.2" max="5" step="0.1" value="1.5"></label>
+          <label class="field">OU volatilità σ: <b id="so-v"></b><input type="range" id="so" min="0.1" max="1" step="0.05" value="0.5"></label>
+          <label class="field">seme<input type="number" id="seed" class="ctl" value="1"></label>
+        </div>
+        <canvas id="c-gbm" class="chart-wide"></canvas>
+        <canvas id="c-ou" class="chart-wide"></canvas>
+        <div id="sde-out" style="overflow-x:auto"></div>
+      </div>
+      <p><b>Confronto.</b> GBM ha rumore <i>moltiplicativo</i> (proporzionale al livello) e tendenza esponenziale: le traiettorie si aprono a ventaglio sempre di più e la distribuzione è asimmetrica (code a destra); la fascia ±2σ non è esatta per una distribuzione asimmetrica, la mediana è sotto la media ($S_0e^{(\mu-\sigma^2/2)t}$). OU ha rumore <i>additivo</i> e una forza di richiamo $\theta(m-X)$: le traiettorie restano in una fascia di ampiezza costante attorno a $m$, e $\theta$ grande significa ritorno rapido. Un caso d'uso in sicurezza: GBM per una quantità che cresce in modo composto (volume di traffico), OU per una grandezza regolata attorno a un valore normale (latenza di una rete sotto controllo).</p>
+
+      <h2 id="es2">Esercizio 2 · Poisson come limite della multinomiale</h2>
+      <p><b>Enunciato.</b> Siano $n$ prove indipendenti, ciascuna cade nella cella $i$ ($i=1..k$) con probabilità $p_i=\lambda_i/n$, e nella cella «resto» con probabilità $p_0=1-\sum\lambda_i/n$. Il vettore dei conteggi $(N_1,\dots,N_k)$ è multinomiale. Per $n\to\infty$ con $\lambda_i$ fissati, $(N_1,\dots,N_k)$ converge in distribuzione a $k$ variabili di Poisson <b>indipendenti</b> di parametri $\lambda_i$.</p>
+      <p><b>Dimostrazione.</b> Sia $n_0=n-\sum n_i$. La probabilità congiunta è
+      $$P(N_1=n_1,\dots,N_k=n_k)=\frac{n!}{n_1!\cdots n_k!\,n_0!}\prod_{i=1}^k\Big(\frac{\lambda_i}{n}\Big)^{n_i}\Big(1-\frac{\sum\lambda_i}{n}\Big)^{n_0}.$$
+      Si riscrive $\dfrac{n!}{n_0!\,n^{\sum n_i}}=\dfrac{n(n-1)\cdots(n-s+1)}{n^{s}}\to1$ con $s=\sum n_i$ fisso, perché è un prodotto di $s$ fattori $\to1$; poi $(1-\Lambda/n)^{n_0}=(1-\Lambda/n)^{n}(1-\Lambda/n)^{-s}\to e^{-\Lambda}\cdot1$ con $\Lambda=\sum\lambda_i$. Quindi
+      $$P(N_1=n_1,\dots,N_k=n_k)\;\longrightarrow\;\prod_{i=1}^k\frac{\lambda_i^{n_i}}{n_i!}\,e^{-\lambda_i}.$$
+      Il limite è il prodotto di $k$ densità di Poisson: la legge limite è quella di Poisson indipendenti. Per $k=1$ è il classico limite Binomiale$(n,\lambda/n)\to$ Poisson$(\lambda)$. ∎</p>
+      <p><b>Velocità.</b> Il teorema di Le Cam dà, per la binomiale, $d_{TV}(\mathrm{Bin}(n,\lambda/n),\mathrm{Poisson}(\lambda))\le\lambda^2/n$. Nella multinomiale finita i conteggi sono leggermente <i>anticorrelati</i> ($\mathrm{Cov}(N_i,N_j)=-n p_ip_j=-\lambda_i\lambda_j/n$): più ne cadono in una cella, meno restano per le altre; l'anticorrelazione svanisce come $1/n$.</p>
+      <div class="panel">
+        <label class="field">n (numero di prove): <b id="n-v"></b><input type="range" id="n" min="3" max="1000" step="1" value="20"></label>
+        <div class="hist-grid" style="grid-template-columns:1fr"><div class="hist-cell"><h5>conteggi della prima cella (λ₁ = 2; celle λ = 2, 1,5, 1)</h5><canvas id="h-mn"></canvas></div></div>
+        <p id="mn-out"></p>
+        <canvas id="c-tv" class="chart-wide"></canvas>
+      </div>
+
+      <h2 id="es3">Esercizio 3 · Disuguaglianze di Markov e Chebyshev</h2>
+      <p><b>Markov.</b> Se $X\ge0$ e $a>0$: $\;P(X\ge a)\le\dfrac{E[X]}{a}$.</p>
+      <p><i>Dimostrazione (caso generale).</i> Poiché $X\ge0$, $X\ge a\,\mathbf 1\{X\ge a\}$ (se $X\ge a$ il membro destro vale $a\le X$; altrimenti vale 0). Prendendo il valore atteso, monotono: $E[X]\ge a\,E[\mathbf 1\{X\ge a\}]=a\,P(X\ge a)$. ∎</p>
+      <p><i>Caso continuo con densità $f$.</i> $E[X]=\int_0^\infty xf(x)\,dx\ge\int_a^\infty xf(x)\,dx\ge a\int_a^\infty f(x)\,dx=a\,P(X\ge a)$: si scarta la parte $[0,a)$ (integranda non negativa) e si usa $x\ge a$ su $[a,\infty)$. ∎ (Nel caso discreto gli integrali sono somme.)</p>
+      <p><b>Chebyshev.</b> Se $X$ ha media $\mu$ e varianza $\sigma^2<\infty$, per ogni $k>0$: $\;P(|X-\mu|\ge k\sigma)\le\dfrac1{k^2}$.</p>
+      <p><i>Dimostrazione.</i> $(X-\mu)^2\ge0$; applicando Markov con $a=k^2\sigma^2$: $P\big((X-\mu)^2\ge k^2\sigma^2\big)\le\dfrac{E[(X-\mu)^2]}{k^2\sigma^2}=\dfrac1{k^2}$, e $\{(X-\mu)^2\ge k^2\sigma^2\}=\{|X-\mu|\ge k\sigma\}$. ∎ Nel caso continuo, direttamente: $\sigma^2=\int(x-\mu)^2f\ge\int_{|x-\mu|\ge k\sigma}(x-\mu)^2f\ge k^2\sigma^2P(|X-\mu|\ge k\sigma)$.</p>
+      <p><b>Estensione.</b> Markov applicata a una funzione crescente $\varphi\ge0$ dà $P(X\ge a)\le E[\varphi(X)]/\varphi(a)$; con $\varphi(x)=e^{sx}$ si ottiene il limite di Chernoff $P(X\ge a)\le e^{-sa}E[e^{sX}]$, molto più stretto (esponenziale). Chebyshev è il caso $\varphi(x)=x^2$ su $|X-\mu|$.</p>
+      <p><b>Sono ottimali?</b> Senza altre ipotesi sì: Markov vale con uguaglianza per $X\in\{0,a\}$; Chebyshev per $X=\pm k$ con probabilità $\frac1{2k^2}$ ciascuno e $0$ altrimenti ($\sigma=1$, $P(|X|\ge k)=1/k^2$). Ma per distribuzioni concrete sono molto larghi:</p>
+      <div class="panel">
+        <div class="ctl-grid">
+          <label class="field">distribuzione <select id="dist" class="ctl"><option value="exp">Esponenziale(1)</option><option value="unif">Uniforme[0,1]</option><option value="pois">Poisson(3)</option><option value="norm">Normale(0,1)</option></select></label>
+          <label class="field">soglia a (Markov): <b id="a-v"></b><input type="range" id="a" min="1" max="10" step="0.5" value="3"></label>
+        </div>
+        <div id="mark"></div>
+        <div id="cheb" style="overflow-x:auto"></div>
+        <p class="legend-note">I limiti sono sempre rispettati (rapporto ≤ 1) ma spesso lontani dal valore vero: per la normale a 3σ vale 0,0027 contro 0,111 di Chebyshev. Per questo si usano quando di una distribuzione si conoscono solo media e varianza, e come passo per dimostrare la legge dei grandi numeri.</p>
+      </div>
+    </article>
+
+    <nav class="pager" id="pager" data-id="hw11"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© <span id="year"></span> Giuseppe Di Biase · Matricola 2334106</span>
+      <a href="../../">cd ~</a>
+    </div>
+  </footer>
+
+  <script src="../hw4/plots.js"></script>
+  <script src="hw11.js"></script>
+</body>
+</html>
