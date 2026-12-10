@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050805">
+  <title>Tesina · Legge dei grandi numeri e teorema del limite centrale · Statistica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../homework/hw1/hw1.css">
+  <link rel="stylesheet" href="../homework/hw2/hw2.css">
+  <link rel="stylesheet" href="../homework/hw3/hw3.css">
+  <link rel="stylesheet" href="../homework/hw4/hw4.css">
+  <script src="../assets/site.js"></script>
+</head>
+<body class="hw-wide">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../">statistica<span class="cursor">_</span></a>
+      <nav class="nav"><a class="active" href="./">tesina</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="hw-header">
+      <div class="breadcrumb"><a href="../">cd ../ — statistica</a></div>
+      <p class="eyebrow">Tesina · Laboratorio interattivo</p>
+      <p class="student-line">Giuseppe Di Biase · Matricola <strong>2334106</strong> · LM-66 Cybersecurity</p>
+      <h1>Legge dei grandi numeri e teorema del limite centrale</h1>
+      <p class="lead">Cinque esperimenti per vedere la media campionaria convergere (LLN), fluttuare in modo gaussiano (CLT), con quale velocità, quando la convergenza non arriva e quanto valgono davvero gli intervalli di confidenza.</p>
+      <div class="hw-meta"><a href="engine.js">engine.js · generatori e statistiche</a> · <a href="lab.js">lab.js · interfaccia</a></div>
+    </header>
+
+    <article class="prose wide">
+      <p>Tutti i dati sono <b>sintetici</b>, generati nel browser con un generatore pseudocasuale a seme fisso (mulberry32; normali con Box–Muller): lo stesso seme e gli stessi parametri riproducono esattamente gli stessi grafici. Ogni numero mostrato è calcolato dal programma. Notazione: $\bar X_n=\frac1n\sum_{i\le n}X_i$, $\mu=E[X]$, $\sigma^2=\mathrm{Var}(X)$, $\Phi$ ripartizione della normale standard.</p>
+
+      <div class="panel">
+        <h3>Parametri comuni</h3>
+        <div class="ctl-grid">
+          <label class="field">seme<input type="number" id="seed" class="ctl" value="1" min="0" step="1"></label>
+          <label class="field">Bernoulli: probabilità $p$: <b id="p-v"></b><input type="range" id="p" min="0.01" max="0.5" step="0.01" value="0.1"></label>
+          <label class="field">Pareto: indice $\alpha$ (scala $x_m=1$): <b id="alpha-v"></b><input type="range" id="alpha" min="1.2" max="8" step="0.1" value="4"></label>
+        </div>
+        <div id="dist-table" style="overflow-x:auto"></div>
+        <p class="legend-note">$\sigma=\infty$ se $\alpha\le2$ e $\mu=\infty$ se $\alpha\le1$ (qui $\alpha\ge1{,}2$); l'asimmetria esiste per $\alpha>3$. «Bimodale»: metà $U[0,1]$, metà $U[3,4]$. Esempio di sicurezza per Bernoulli: $X=1$ se un tentativo di accesso fallisce, con $p$ piccolo.</p>
+      </div>
+
+      <h2 id="p1">1 · Traiettorie della media (LLN)</h2>
+      <p>Ogni linea è una sequenza indipendente: $\bar X_n$ in funzione di $n$. La media campionaria converge a $\mu$ (linea tratteggiata) e la sua dispersione segue la fascia $\mu\pm\sigma/\sqrt n$ (se $\sigma<\infty$). Con $\alpha\le2$ la varianza non esiste e la fascia scompare.</p>
+      <div class="panel">
+        <div class="ctl-grid">
+          <label class="field">distribuzione <select id="d1" class="ctl"></select></label>
+          <label class="field">$n$ massimo <select id="n1" class="ctl"><option>100</option><option>1000</option><option selected>10000</option><option>100000</option></select></label>
+          <label class="field">traiettorie: <b id="m1-v"></b><input type="range" id="m1" min="5" max="100" step="5" value="30"></label>
+        </div>
+        <canvas id="c1" class="chart-wide"></canvas>
+        <div id="o1" style="overflow-x:auto"></div>
+      </div>
+
+      <h2 id="p2">2 · Medie standardizzate (CLT)</h2>
+      <p>Istogramma di $Z_n=\sqrt n\,(\bar X_n-\mu)/\sigma$ su molte repliche, con la densità normale standard sovrapposta. Per le distribuzioni discrete a $n$ piccolo il confronto con una curva continua non può essere buono: la differenza sparisce con $n$.</p>
+      <div class="panel">
+        <div class="ctl-grid">
+          <label class="field">distribuzione <select id="d2" class="ctl"></select></label>
+          <label class="field">$n$: <b id="n2-v"></b><input type="range" id="n2" min="0" max="11" step="1" value="3"></label>
+          <label class="field">repliche <select id="r2" class="ctl"><option>1000</option><option selected>5000</option><option>20000</option></select></label>
+        </div>
+        <canvas id="c2" class="chart-wide"></canvas>
+        <div id="o2" style="overflow-x:auto"></div>
+      </div>
+
+      <h2 id="p3">3 · Velocità di convergenza</h2>
+      <p>Distanza di Kolmogorov–Smirnov $\sup_x|F_{Z_n}(x)-\Phi(x)|$, stimata sulle repliche, in funzione di $n$ in scala log-log. Il teorema di Berry–Esseen la limita con $C\,\rho/(\sigma^3\sqrt n)$, $\rho=E|X-\mu|^3$, $C\le0{,}4748$: la pendenza attesa è $-1/2$ e la costante cresce con l'asimmetria. La stima ha un pavimento di rumore dovuto al numero finito di repliche.</p>
+      <div class="panel">
+        <div class="ctl-grid">
+          <fieldset class="field" style="border:0;padding:0" id="s3"></fieldset>
+          <label class="field">$n$ massimo <select id="n3" class="ctl"><option>100</option><option selected>1000</option><option>10000</option></select></label>
+          <label class="field">repliche <select id="r3" class="ctl"><option>1000</option><option selected>4000</option><option>10000</option></select></label>
+          <label class="field">limite di Berry–Esseen per <select id="be3" class="ctl"></select></label>
+        </div>
+        <div><button class="ctl" id="go3">ricalcola</button> <span class="legend-note" id="st3"></span></div>
+        <canvas id="c3" class="chart-wide"></canvas>
+        <div id="o3" style="overflow-x:auto"></div>
+      </div>
+
+      <h2 id="p4">4 · «Rompi il CLT»</h2>
+      <p>Cauchy e Pareto con $\alpha\le2$ non hanno varianza finita: la standardizzazione con $\sigma$ non è definita, quindi si usa la statistica studentizzata $T_n=\sqrt n\,(\bar X_n-\mu)/S_n$ ($S_n$ deviazione standard campionaria; per la Cauchy il centro è 0, la mediana, perché $\mu$ non esiste). Si confronta con due distribuzioni ben comportate: per queste $T_n\to N(0,1)$, per le code pesanti la distanza da $\Phi$ non scende come $1/\sqrt n$. La tabella mostra anche lo scarto interquartile della media, $\mathrm{IQR}(\bar X_n)$: se vale il CLT, $\mathrm{IQR}\cdot\sqrt n$ è costante.</p>
+      <div class="panel">
+        <div class="ctl-grid">
+          <label class="field">coda pesante <select id="d4" class="ctl"><option value="cau">Cauchy(0,1)</option><option value="par">Pareto con α sotto</option></select></label>
+          <label class="field">Pareto $\alpha$: <b id="a4-v"></b><input type="range" id="a4" min="1.1" max="3" step="0.1" value="1.5"></label>
+          <label class="field">$n$ massimo <select id="n4" class="ctl"><option>100</option><option selected>1000</option><option>10000</option></select></label>
+          <label class="field">repliche <select id="r4" class="ctl"><option>1000</option><option selected>3000</option><option>6000</option></select></label>
+        </div>
+        <div><button class="ctl" id="go4">ricalcola</button> <span class="legend-note" id="st4"></span></div>
+        <canvas id="c4" class="chart-wide"></canvas>
+        <div id="o4" style="overflow-x:auto"></div>
+      </div>
+
+      <h2 id="p5">5 · Copertura degli intervalli</h2>
+      <p>Per $\mu$ si costruiscono tre intervalli di livello nominale $1-\delta$, con $\sigma$ nota: <b>normale</b> $\bar X_n\pm z_{1-\delta/2}\,\sigma/\sqrt n$; <b>Chebyshev</b> $\bar X_n\pm\sigma/\sqrt{n\delta}$; <b>Hoeffding</b> $\bar X_n\pm(b-a)\sqrt{\ln(2/\delta)/(2n)}$ (solo per supporto limitato $[a,b]$). L'esperimento di $n$ osservazioni è ripetuto molte volte e si conta la frazione di intervalli che contengono $\mu$. Chebyshev e Hoeffding garantiscono una copertura almeno nominale; quella normale vale solo asintoticamente.</p>
+      <div class="panel">
+        <div class="ctl-grid">
+          <label class="field">distribuzione <select id="d5" class="ctl"></select></label>
+          <label class="field">livello nominale <select id="l5" class="ctl"><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label>
+          <label class="field">ripetizioni <select id="r5" class="ctl"><option selected>1000</option><option>5000</option><option>20000</option></select></label>
+        </div>
+        <div><button class="ctl" id="go5">ricalcola</button> <span class="legend-note" id="st5"></span></div>
+        <canvas id="c5" class="chart-wide"></canvas>
+        <div id="o5" style="overflow-x:auto"></div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© <span id="year"></span> Giuseppe Di Biase · Matricola 2334106</span>
+      <a href="../">cd ~</a>
+    </div>
+  </footer>
+
+  <script src="../homework/hw4/plots.js"></script>
+  <script src="engine.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

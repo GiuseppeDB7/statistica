@@ -85,11 +85,13 @@ const Plots = (() => {
       const pad = (hi - lo) * 0.05;
       const f = frame(ctx, w, h, { min: o.xs[0], max: o.xs[o.xs.length - 1], log: o.xLog !== false }, { min: lo - pad, max: hi + pad }, { xTitle: o.xTitle });
       const clipY = (y) => Math.max(f.m.t, Math.min(f.m.t + f.ph, y));
-      // fascia teorica ±2σ
-      ctx.fillStyle = COL.cyan; ctx.globalAlpha = 0.12; ctx.beginPath();
-      o.xs.forEach((x, i) => (i ? ctx.lineTo(f.X(x), f.Y(o.bands.hi[i])) : ctx.moveTo(f.X(x), f.Y(o.bands.hi[i]))));
-      for (let i = o.xs.length - 1; i >= 0; i--) ctx.lineTo(f.X(o.xs[i]), f.Y(o.bands.lo[i]));
-      ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      // fascia teorica ±2σ (o.noBand la omette; o.bandName ne cambia l'etichetta)
+      if (!o.noBand) {
+        ctx.fillStyle = COL.cyan; ctx.globalAlpha = 0.12; ctx.beginPath();
+        o.xs.forEach((x, i) => (i ? ctx.lineTo(f.X(x), f.Y(o.bands.hi[i])) : ctx.moveTo(f.X(x), f.Y(o.bands.hi[i]))));
+        for (let i = o.xs.length - 1; i >= 0; i--) ctx.lineTo(f.X(o.xs[i]), f.Y(o.bands.lo[i]));
+        ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      }
       // traiettorie
       ctx.lineWidth = 1; ctx.strokeStyle = COL.green; ctx.globalAlpha = 0.4;
       for (const ln of o.lines) {
@@ -105,7 +107,7 @@ const Plots = (() => {
         ctx.stroke(); ctx.setLineDash([]);
       };
       line(o.expected, COL.cyan, 1.5, true); line(o.mean, COL.amber, 2.2, false);
-      legend(ctx, f.m, f.st, [{ name: "attaccanti", color: COL.green }, { name: "media di tutti", color: COL.amber }, { name: "valore atteso", color: COL.cyan, dash: true }, { name: "±2σ teorico", color: COL.cyan }]);
+      legend(ctx, f.m, f.st, [{ name: o.linesName || "attaccanti", color: COL.green }, { name: o.meanName || "media di tutti", color: COL.amber }, { name: "valore atteso", color: COL.cyan, dash: true }, ...(o.noBand ? [] : [{ name: o.bandName || "±2σ teorico", color: COL.cyan }])]);
     };
     redraws.set(canvas, render); render();
   }
